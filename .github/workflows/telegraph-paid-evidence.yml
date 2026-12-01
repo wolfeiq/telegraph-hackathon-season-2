@@ -7,9 +7,6 @@ on:
         description: Public-safe fresh payment URL (visible in workflow metadata)
         required: true
         default: https://example.com/payment-review
-  push:
-    branches:
-      - diagnose-paid-run-20261201
 
 permissions:
   contents: read
@@ -34,7 +31,7 @@ jobs:
       - name: Create private runtime case
         shell: bash
         env:
-          INVOICE_URL: ${{ inputs.invoice_url || 'https://example.com/payment-review-diagnostic' }}
+          INVOICE_URL: ${{ inputs.invoice_url }}
         run: |
           node <<'NODE'
           const fs = require("node:fs");
