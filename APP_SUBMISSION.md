@@ -45,7 +45,7 @@ authorize payment by itself.
 The repository contains a reproducible local Provider, buyer decision logic,
 failure handling, offline replay, synthetic evaluation and measured local load
 evidence. The Apps & Agents consumer can make one capped x402 purchase on
-Sepolia and retain the serving miner, signal hash, cost, per-call receipt and
+Base Sepolia and retain the serving miner, signal hash, cost, per-call receipt and
 buyer action. **Replace this sentence with the actual receipt reference and
 observed latency after the authorized paid run.**
 
