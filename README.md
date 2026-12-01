@@ -7,9 +7,24 @@ and keeps supplier identity and payment authorization on the buyer side.
 This repository also contains the offline decision replay and the evidence
 needed to connect a real Telegraph request to the miner that served it.
 
+## Apps & Agents live result
+
+**1 December 2026.** The buyer-side Telegraph Invoice Guard completed an
+autonomous $0.01 x402 purchase on Base Sepolia for `URL_SAFE_GENERAL`. Telegraph
+routed the request to PREFLIGHT Infrastructure Signals, returned a valid signal
+and receipt, and the buyer combined the result with four other checks to produce
+`RELEASE` in 922 ms provider time.
+
+- [Successful workflow run](https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/runs/46715124833)
+- [Sanitized paid evidence](evidence/telegraph-paid-evidence-46715124833.json)
+- [Apps & Agents submission packet](APP_SUBMISSION.md)
+- Receipt: `0x7903785aaa52c4bffc8c0fecf04f3b91b4d7bd82cb3743d26c8367707bdf4acc`
+- Settlement transaction: `0x88ed72abb1d4c09ab8e65f77b408905312f25a95a873b9ce219a62a42c3610c3`
+
+
 ## Status
 
-**24 November 2026.** The production HTTP service answered six processor-candidate requests on loopback against a freshly downloaded CERT Polska snapshot of 126,865 domains. All six returned `Unknown`; a separate feed-listed control returned `Malicious`. The independent label count is zero. Public deployment, Telegraph routing and an actual buyer decision are pending. [Run record and review](CODE_REVIEW.md)
+**24 November 2026.** The production HTTP service answered six processor-candidate requests on loopback against a freshly downloaded CERT Polska snapshot of 126,865 domains. All six returned `Unknown`; a separate feed-listed control returned `Malicious`. The independent label count is zero. Public Provider deployment and Provider registration remain pending. The separate Apps & Agents buyer completed a live Telegraph route, paid request and buyer decision on 1 December. [Run record and review](CODE_REVIEW.md)
 
 | Work order | Scope | State |
 | --- | --- | --- |
@@ -18,9 +33,9 @@ needed to connect a real Telegraph request to the miner that served it.
 | W03 | Feed ingestion and immutable snapshots | Implemented for the synthetic demo and CERT-only operational refresh, including overlapping-refresh merge/retry, conditional-304 validation, unreadable-prior abort/retry, missing-prior plan abort/restore and the fixture-state guard; one dated live CERT observation exists, recurring transport and PhishTank permission remain unverified |
 | W04 | Decision policy and HTTP adapters | Implemented, including explicit `production`/`demo`/`replay` modes and an 8 KiB ingress body limit |
 | W05 | Evaluation harness and optional model | Harness, synthetic policy/model runs, empirical decision-time mode, scored-event admission, sparse chronology, shared comparator scope, public/private output separation, atomic intake publication, sampling frame and label-free freeze/compare implemented; real blind labels pending |
-| W06 | Buyer replay, invoice/buyer-enum reference and miner manifest | Replay allowlist, manifest-derived external-path verification, invoice-app reference and APP-2 enum integration documented. Live registration, independent app consumption and buyer evidence pending |
+| W06 | Buyer replay, invoice/buyer-enum reference and miner manifest | Replay allowlist, manifest-derived external-path verification, invoice-app reference and APP-2 enum integration documented. Provider live registration remains pending; Apps & Agents buyer consumption and paid evidence are complete |
 | W07 | Load, recovery and deployment | Final 600 s load, cold-start, HTTP 100k/40k benchmark (14/14) and committed recovery run (17/17) recorded; distinct demo/production volumes and 33 static checks. Docker execution remains pending |
-| W08 | Activation and submission (operator access) | Blocked on operator |
+| W08 | Activation and submission (operator access) | Apps & Agents paid activation complete; Provider activation still requires operator access |
 
 [CODE_REVIEW.md](CODE_REVIEW.md) records the 21 November review and the
 22 November re-audits with repair cards A–P and the Q/R follow-ups. That scope
