@@ -7,7 +7,7 @@
 - **Primary mission:** Consumer Automation
 - **Intent purchased:** `URL_SAFE_GENERAL`
 - **Repository:** https://github.com/tureisD/telegraph-hackathon-season-2
-- **Network:** Telegraph testnet / Ethereum Sepolia (`11155111`)
+- **Network:** Telegraph testnet / Base Sepolia (`84532`)
 - **Working link:** repository plus reviewer-run instructions below
 - **Demo link:** add the final 2-5 minute recording URL
 - **Bounties star username:** add the GitHub username that starred
@@ -75,7 +75,7 @@ synthetic and does not count as a Telegraph purchase.
 1. Install Node.js 20 or later.
 2. Run `npm install` in `apps/invoice-agent`.
 3. Create a fresh private case outside Git.
-4. Use a funded Sepolia test wallet and set an explicit per-call cap.
+4. Use a Base Sepolia wallet funded with test USDC and set an explicit per-call cap.
 5. Run `telegraph_invoice_agent.mjs` once.
 6. Preserve the sanitized result and receipt in restricted storage.
 7. Give reviewers the repository, exact revision and a public-safe evidence row.
