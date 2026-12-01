@@ -1,0 +1,70 @@
+name: Telegraph paid evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      invoice_url:
+        description: Public-safe fresh payment URL (visible in workflow metadata)
+        required: true
+        default: https://example.com/payment-review
+
+permissions:
+  contents: read
+
+jobs:
+  paid-evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/invoice-agent/package.json
+
+      - name: Install pinned buyer dependencies
+        working-directory: apps/invoice-agent
+        run: npm install --ignore-scripts
+
+      - name: Create private runtime case
+        shell: bash
+        env:
+          INVOICE_URL: ${{ inputs.invoice_url }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const payload = {
+            case_id: `gha-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`,
+            url: process.env.INVOICE_URL,
+            other_findings: {
+              supplier_identity: "pass",
+              processor_approval: "pass",
+              sanctions: "pass",
+              adverse_media: "pass"
+            }
+          };
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/invoice-case.json", JSON.stringify(payload));
+          NODE
+
+      - name: Buy one Telegraph signal and decide
+        working-directory: apps/invoice-agent
+        env:
+          EVM_PRIVATE_KEY: ${{ secrets.EVM_PRIVATE_KEY }}
+          TELEGRAPH_MAX_PAYMENT_UUSDC: "10000"
+        run: |
+          test -n "$EVM_PRIVATE_KEY" || { echo "Missing EVM_PRIVATE_KEY repository secret"; exit 2; }
+          node telegraph_invoice_agent.mjs \
+            --case "$RUNNER_TEMP/invoice-case.json" \
+            --out "$RUNNER_TEMP/invoice-result.json"
+
+      - name: Upload sanitized evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: telegraph-paid-evidence-${{ github.run_id }}
+          path: ${{ runner.temp }}/invoice-result.json
+          if-no-files-found: error
+          retention-days: 30
+
+
