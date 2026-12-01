@@ -1,26 +1,148 @@
-# Telegraph URL reputation Provider
+<div align="center">
 
-A callable URL reputation Provider for agents reviewing supplier payment links.
-It answers with evidence-backed signals, abstains when evidence is insufficient,
-and keeps supplier identity and payment authorization on the buyer side.
+# Telegraph Invoice Guard
 
-This repository also contains the offline decision replay and the evidence
-needed to connect a real Telegraph request to the miner that served it.
+**An autonomous invoice-risk agent that buys ranked URL intelligence through Telegraph before releasing a payment workflow.**
 
-## Apps & Agents live result
+[![Telegraph paid evidence](https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/workflows/telegraph-paid-evidence.yml/badge.svg?branch=main)](https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/workflows/telegraph-paid-evidence.yml)
+![Track](https://img.shields.io/badge/Track-Apps%20%26%20Agents-6f42c1)
+![Mission](https://img.shields.io/badge/Mission-Consumer%20Automation-0a7ea4)
+![Network](https://img.shields.io/badge/Network-Base%20Sepolia-0052ff)
 
-**1 December 2026.** The buyer-side Telegraph Invoice Guard completed an
-autonomous $0.01 x402 purchase on Base Sepolia for `URL_SAFE_GENERAL`. Telegraph
-routed the request to PREFLIGHT Infrastructure Signals, returned a valid signal
-and receipt, and the buyer combined the result with four other checks to produce
-`RELEASE` in 922 ms provider time.
+![Intent](https://img.shields.io/badge/Intent-URL__SAFE__GENERAL-111827)
+![Live purchase](https://img.shields.io/badge/Live%20purchase-%240.01%20test%20USDC-2775ca)
+![Buyer action](https://img.shields.io/badge/Buyer%20action-RELEASE-1f883d)
+![Evidence](https://img.shields.io/badge/Evidence-x402%20receipt-1f883d)
 
-- [Successful workflow run](https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/runs/46715124833)
-- [Sanitized paid evidence](evidence/telegraph-paid-evidence-46715124833.json)
-- [Apps & Agents submission packet](APP_SUBMISSION.md)
-- Receipt: `0x7903785aaa52c4bffc8c0fecf04f3b91b4d7bd82cb3743d26c8367707bdf4acc`
-- Settlement transaction: `0x88ed72abb1d4c09ab8e65f77b408905312f25a95a873b9ce219a62a42c3610c3`
+[Live evidence](evidence/telegraph-paid-evidence-46715124833.json) ·
+[Successful workflow](https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/runs/46715124833) ·
+[Reproduce](apps/invoice-agent/README.md) ·
+[Submission packet](APP_SUBMISSION.md)
 
+</div>
+
+> [!NOTE]
+> **Qualifying Apps & Agents result:** on 1 December 2026, the agent autonomously
+> purchased `URL_SAFE_GENERAL` intelligence for $0.01 test USDC on Base
+> Sepolia, validated the response and receipt, combined it with four buyer-side
+> checks, and returned `RELEASE`.
+
+## What it does
+
+Telegraph Invoice Guard sits inside an automated invoice workflow. It receives a
+supplier payment URL, buys a ranked URL-reputation result through Telegraph, and
+turns the purchased intelligence into a documented buyer action.
+
+| Stage | Behavior |
+| --- | --- |
+| Input | A payment URL plus supplier identity, processor approval, sanctions and adverse-media findings |
+| Purchase | One capped x402 request for `URL_SAFE_GENERAL`; Telegraph chooses the Provider |
+| Validation | Checks the returned URL binding, result shape, field status, signal and per-call receipt |
+| Decision | Returns `HOLD`, `REVIEW` or `RELEASE` using deterministic buyer rules |
+| Evidence | Stores a sanitized case digest, Provider, signal hash, cost, receipt and action |
+| Failure policy | Unknown, malformed or unavailable intelligence never authorizes release |
+
+The buyer does not visit the submitted payment URL. The URL reputation Provider
+uses local evidence and abstains when it cannot support a verdict.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["Invoice case"] --> B["Invoice Guard"]
+    B --> C["Telegraph x402"]
+    C --> D["Ranked URL Provider"]
+    D --> B
+    B --> E["HOLD / REVIEW / RELEASE"]
+```
+
+1. The buyer validates a private invoice case and applies a strict $0.01
+   per-call cap.
+2. Telegraph returns an x402 challenge and routes the paid request to a ranked
+   Provider for `URL_SAFE_GENERAL`.
+3. The buyer validates the intent-shaped response and the Telegraph receipt.
+4. The website finding is combined with the other invoice checks.
+5. The final action and public-safe evidence are written without exposing the
+   private key, payer address or raw URL.
+
+## Verified live result
+
+| Field | Verified value |
+| --- | --- |
+| Workflow | [Run 46715124833](https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/runs/46715124833) |
+| Qualifying revision | `e837328fca2d9ef262463703f9517ecb03b7961f` |
+| Network | Base Sepolia · `eip155:84532` |
+| Intent | `URL_SAFE_GENERAL` |
+| Routed Provider | PREFLIGHT Infrastructure Signals · ID `20260828` |
+| Provider result | `Safe` · 0 detections · all canonical fields `ok` |
+| Signal hash | `0x8735815d472736aa28ba074555ada9576e01b252b4749c212d4c861a77902810` |
+| Cost | $0.01 · 10,000 micro-USDC |
+| Provider duration | 922 ms |
+| Receipt | `0x7903785aaa52c4bffc8c0fecf04f3b91b4d7bd82cb3743d26c8367707bdf4acc` |
+| Settlement | [BaseScan transaction](https://sepolia.basescan.org/tx/0x88ed72abb1d4c09ab8e65f77b408905312f25a95a873b9ce219a62a42c3610c3) |
+| Buyer action | **RELEASE** |
+| Sanitized record | [telegraph-paid-evidence-46715124833.json](evidence/telegraph-paid-evidence-46715124833.json) |
+
+The GitHub Actions artifact is retained for 30 days. Its ZIP digest is
+`sha256:c82c6ec106f61f2d229f919d6c4b7c1137fe3fde263b128056fa600ea65af55e`.
+The committed sanitized record remains available after the artifact expires.
+
+## Quick start
+
+### Run the paid buyer
+
+Requirements:
+
+- Node.js 20 or newer
+- A burner wallet with Base Sepolia test USDC
+- An `EVM_PRIVATE_KEY` secret
+- An explicit per-call cap; the reference workflow uses $0.01
+
+```powershell
+cd apps/invoice-agent
+npm install
+$env:EVM_PRIVATE_KEY = "0x..."
+$env:TELEGRAPH_MAX_PAYMENT_UUSDC = "10000"
+node .\telegraph_invoice_agent.mjs `
+  --case C:\private-evidence\invoice-case.json `
+  --out C:\private-evidence\invoice-result.json
+Remove-Item Env:EVM_PRIVATE_KEY
+```
+
+See the [buyer guide](apps/invoice-agent/README.md) for the private case schema,
+decision table and complete safety boundary. Reviewers can also inspect the
+[manual paid-evidence workflow](.github/workflows/telegraph-paid-evidence.yml).
+
+### Run the offline Provider
+
+The Python Provider, replay tools, evaluation harness, load evidence and
+recovery checks remain fully reproducible without a wallet. Continue with the
+[installation and Provider instructions](#install) below.
+
+## Decision policy
+
+| Website finding | Any other finding | Buyer action |
+| --- | --- | --- |
+| `fail` | Any | `HOLD` |
+| Any | `fail` | `HOLD` |
+| `review` or `unanswered` | No failures | `REVIEW` |
+| `pass` | All four checks pass | `RELEASE` |
+| Invalid or unavailable response | Any | No release |
+
+A favorable URL result cannot override a failed supplier, processor, sanctions
+or adverse-media check.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| [`apps/invoice-agent/`](apps/invoice-agent/) | Paid Apps & Agents buyer and reproduction guide |
+| [`.github/workflows/telegraph-paid-evidence.yml`](.github/workflows/telegraph-paid-evidence.yml) | One-call, capped evidence workflow |
+| [`evidence/`](evidence/) | Sanitized live testnet record |
+| [`APP_SUBMISSION.md`](APP_SUBMISSION.md) | Submission fields, demo script and limitations |
+| [`threat_provider/`](threat_provider/) | Local URL reputation Provider |
+| [`tools/`](tools/) | Feed, replay, evaluation, load and recovery tooling |
+| [`RELEASE.md`](RELEASE.md) | Detailed historical verification evidence |
 
 ## Status
 
