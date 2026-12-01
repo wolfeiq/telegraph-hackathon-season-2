@@ -9,6 +9,8 @@
 - **Repository:** https://github.com/wolfeiq/telegraph-hackathon-season-2
 - **Network:** Telegraph testnet / Base Sepolia (`84532`)
 - **Working link:** https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/runs/46715124833
+- **Qualifying workflow revision:** `e837328fca2d9ef262463703f9517ecb03b7961f`
+- **Committed evidence revision:** `a41e5c73560fa7d4c80921c9a2d32b144246f4e8`
 - **Demo link:** add the final 2-5 minute recording URL
 - **Bounties star username:** `wolfeiq` (confirm the star before filing)
 
