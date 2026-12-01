@@ -94,6 +94,15 @@ function paymentCap() {
   return raw;
 }
 
+function normalizePrivateKey(raw) {
+  const trimmed = raw.trim();
+  const normalized = trimmed.startsWith("0x") ? trimmed : `0x${trimmed}`;
+  if (!/^0x[0-9a-fA-F]{64}$/.test(normalized)) {
+    throw new Error("invalid_private_key_format");
+  }
+  return normalized;
+}
+
 function decodeReceipt(header) {
   if (!header) throw new Error("receipt_missing");
   let receipt;
@@ -174,7 +183,7 @@ async function main() {
 
   const rawCase = await readFile(casePath, "utf8");
   const invoice = validateCase(JSON.parse(rawCase));
-  const account = privateKeyToAccount(privateKey);
+  const account = privateKeyToAccount(normalizePrivateKey(privateKey));
   const fetchWithPayment = wrapFetchWithPaymentFromConfig(fetch, {
     schemes: [{ network: NETWORK, client: new ExactEvmScheme(account) }],
     spendControls: {
