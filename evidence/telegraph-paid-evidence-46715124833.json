@@ -1,0 +1,54 @@
+{
+  "record_version": 1,
+  "evidence_mode": "live_testnet",
+  "workflow_run": "https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/runs/46715124833",
+  "workflow_head_sha": "e837328fca2d9ef262463703f9517ecb03b7961f",
+  "artifact_id": 15523079522,
+  "artifact_digest": "sha256:c82c6ec106f61f2d229f919d6c4b7c1137fe3fde263b128056fa600ea65af55e",
+  "case_ref": "case-349cc7d28aec",
+  "input_sha256": "8b3d1f30641a34ded4792e39400f6a21ef5b3c7dcdebf7fe85ef1543fe13a593",
+  "intent": "URL_SAFE_GENERAL",
+  "network": "eip155:84532",
+  "provider": {
+    "miner_id": "20260828",
+    "miner_name": "PREFLIGHT Infrastructure Signals",
+    "verdict": "Safe",
+    "detections": 0,
+    "website_finding": "pass",
+    "result_shape": "intent",
+    "field_status": {
+      "url": "ok",
+      "verdict": "ok",
+      "detections": "ok",
+      "summary": "ok"
+    },
+    "signal_hash": "0x8735815d472736aa28ba074555ada9576e01b252b4749c212d4c861a77902810",
+    "cost_usd": 0.01,
+    "duration_ms": 922
+  },
+  "receipt": {
+    "receipt_hash": "0x7903785aaa52c4bffc8c0fecf04f3b91b4d7bd82cb3743d26c8367707bdf4acc",
+    "rail": "x402",
+    "miner": "6255",
+    "intent": "URL_SAFE_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 0,
+    "settlement": "onchain",
+    "chain": "eip155:84532",
+    "tx_hash": "0x88ed72abb1d4c09ab8e65f77b408905312f25a95a873b9ce219a62a42c3610c3",
+    "timestamp": 1796149731
+  },
+  "other_findings": {
+    "supplier_identity": "pass",
+    "processor_approval": "pass",
+    "sanctions": "pass",
+    "adverse_media": "pass"
+  },
+  "buyer_action": "RELEASE",
+  "limitations": [
+    "testnet purchase",
+    "a URL reputation result is one input to the invoice decision",
+    "Safe does not override another failed or unanswered finding"
+  ]
+}
+
