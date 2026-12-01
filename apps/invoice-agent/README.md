@@ -16,8 +16,8 @@ sanitized receipt.
 - The script makes at most one paid request per invocation.
 - It refuses to run without an explicit `TELEGRAPH_MAX_PAYMENT_UUSDC` cap and
   refuses a cap above 100,000 micro-USDC ($0.10).
-- It supports only Ethereum Sepolia (`eip155:11155111`) and Telegraph's current
-  test USDC address.
+- It supports only Base Sepolia (`eip155:84532`) and the USDC contract required
+  by Telegraph's live x402 challenge (`0x036CbD53842c5426634e7929541eC2318f3dCF7e`).
 - Keep `EVM_PRIVATE_KEY` and the raw case file outside Git. Use a test wallet.
 - The output omits the private key, payer address and raw URL. It records an
   input digest, the returned miner, signal hash, cost and per-call receipt.
