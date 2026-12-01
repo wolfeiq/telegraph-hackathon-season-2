@@ -7,8 +7,8 @@ import { wrapFetchWithPaymentFromConfig } from "@x402/fetch";
 import { privateKeyToAccount } from "viem/accounts";
 
 const ENGINE_URL = "https://devnode.telegraphprotocol.com/engine/v1/ask";
-const NETWORK = "eip155:11155111";
-const TEST_USDC = "0xcc194e1a843B658526D0D5C431f670028582Ae17";
+const NETWORK = "eip155:84532";
+const TEST_USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
 const INTENT = "URL_SAFE_GENERAL";
 const ALLOWED_STATUSES = new Set(["pass", "fail", "review", "unanswered"]);
 const REQUIRED_FINDINGS = [
@@ -23,6 +23,7 @@ const VERDICT_TO_FINDING = {
   Suspicious: "review",
   Unknown: "review",
 };
+let failureStage = "startup";
 
 function usage() {
   return [
@@ -30,7 +31,7 @@ function usage() {
     "  node telegraph_invoice_agent.mjs --case <private-case.json> --out <sanitized-result.json>",
     "",
     "Required environment:",
-    "  EVM_PRIVATE_KEY                 Sepolia test wallet key; never commit it",
+    "  EVM_PRIVATE_KEY                 Base Sepolia test wallet key; never commit it",
     "  TELEGRAPH_MAX_PAYMENT_UUSDC    positive per-call cap, at most 100000 ($0.10)",
     "",
     "The command makes at most one paid Telegraph request.",
@@ -173,6 +174,7 @@ function safeReceipt(receipt) {
 }
 
 async function main() {
+  failureStage = "arguments";
   const args = parseArgs(process.argv.slice(2));
   const privateKey = process.env.EVM_PRIVATE_KEY;
   if (!privateKey) throw new Error("missing_private_key");
@@ -181,9 +183,12 @@ async function main() {
   const outPath = resolve(args.out);
   if (casePath === outPath) throw new Error("output_aliases_case");
 
+  failureStage = "case_validation";
   const rawCase = await readFile(casePath, "utf8");
   const invoice = validateCase(JSON.parse(rawCase));
+  failureStage = "wallet_initialization";
   const account = privateKeyToAccount(normalizePrivateKey(privateKey));
+  failureStage = "payment_client_initialization";
   const fetchWithPayment = wrapFetchWithPaymentFromConfig(fetch, {
     schemes: [{ network: NETWORK, client: new ExactEvmScheme(account) }],
     spendControls: {
@@ -199,12 +204,14 @@ async function main() {
     intent: INTENT,
     params: { url: invoice.url },
   });
+  failureStage = "paid_request";
   const response = await fetchWithPayment(ENGINE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: requestBody,
   });
 
+  failureStage = "response_handling";
   if (response.status !== 200) {
     const failed = {
       record_version: 1,
@@ -225,6 +232,7 @@ async function main() {
   }
 
   const payload = await response.json();
+  failureStage = "receipt_validation";
   const receipt = decodeReceipt(response.headers.get("x-telegraph-receipt"));
   const provider = classifyResult(payload, invoice.canonicalUrl);
   if (receipt.intent !== INTENT || receipt.chain !== NETWORK) {
@@ -270,7 +278,19 @@ main().catch(async (error) => {
   const category = error instanceof Error && /^[a-z0-9_]+$/.test(error.message)
     ? error.message
     : "unexpected_error";
-  console.error(JSON.stringify({ error: category, buyer_action: null }));
+  const diagnostic = error instanceof Error
+    ? error.message
+      .replace(/0x[0-9a-fA-F]{40,}/g, "[redacted-hex]")
+      .replace(/[A-Za-z0-9+/_=-]{64,}/g, "[redacted-token]")
+      .slice(0, 500)
+    : "non_error_throw";
+  console.error(JSON.stringify({
+    error: category,
+    stage: failureStage,
+    error_type: error instanceof Error ? error.name : typeof error,
+    diagnostic,
+    buyer_action: null,
+  }));
   process.exitCode = 3;
 });
 
