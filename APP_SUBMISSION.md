@@ -6,12 +6,11 @@
 - **Track:** Apps & Agents
 - **Primary mission:** Consumer Automation
 - **Intent purchased:** `URL_SAFE_GENERAL`
-- **Repository:** https://github.com/tureisD/telegraph-hackathon-season-2
+- **Repository:** https://github.com/wolfeiq/telegraph-hackathon-season-2
 - **Network:** Telegraph testnet / Base Sepolia (`84532`)
-- **Working link:** repository plus reviewer-run instructions below
+- **Working link:** https://github.com/wolfeiq/telegraph-hackathon-season-2/actions/runs/46715124833
 - **Demo link:** add the final 2-5 minute recording URL
-- **Bounties star username:** add the GitHub username that starred
-  https://github.com/telegraphprotocol/bounties
+- **Bounties star username:** `wolfeiq` (confirm the star before filing)
 
 ## Short public summary
 
@@ -44,10 +43,13 @@ authorize payment by itself.
 
 The repository contains a reproducible local Provider, buyer decision logic,
 failure handling, offline replay, synthetic evaluation and measured local load
-evidence. The Apps & Agents consumer can make one capped x402 purchase on
-Base Sepolia and retain the serving miner, signal hash, cost, per-call receipt and
-buyer action. **Replace this sentence with the actual receipt reference and
-observed latency after the authorized paid run.**
+evidence. On 1 December 2026, workflow run `46715124833` made one autonomous
+$0.01 x402 purchase on Base Sepolia. Telegraph routed `URL_SAFE_GENERAL` to
+PREFLIGHT Infrastructure Signals, returned `Safe` with signal hash
+`0x8735815d472736aa28ba074555ada9576e01b252b4749c212d4c861a77902810`,
+and supplied receipt
+`0x7903785aaa52c4bffc8c0fecf04f3b91b4d7bd82cb3743d26c8367707bdf4acc`.
+The provider duration was 922 ms and the buyer action was `RELEASE`.
 
 ### Why would someone adopt it?
 
@@ -87,16 +89,17 @@ synthetic and does not count as a Telegraph purchase.
 | Working local Provider and buyer rules | Complete, synthetic/local | Root README and `RELEASE.md` |
 | Failure handling | Complete locally | `422`, `409`, `503`, malformed and unreachable paths in repository docs |
 | Load and recovery evidence | Complete locally | 600-second result and recovery hashes in `RELEASE.md` |
-| Autonomous Telegraph purchase | **Pending authorized run** | Add receipt hash |
-| Actual serving miner and signal | **Pending authorized run** | Add miner ID and signal hash |
-| Buyer action from paid response | **Pending authorized run** | Add `HOLD`, `REVIEW` or `RELEASE` |
-| Reasonable live failure case | **Pending authorized run** | Add sanitized result |
+| Autonomous Telegraph purchase | Complete, live testnet | Run `46715124833`; receipt `0x7903785aaa52c4bffc8c0fecf04f3b91b4d7bd82cb3743d26c8367707bdf4acc`; tx `0x88ed72abb1d4c09ab8e65f77b408905312f25a95a873b9ce219a62a42c3610c3` |
+| Actual serving miner and signal | Complete, live testnet | Provider ID `20260828`; receipt miner `6255`; signal `0x8735815d472736aa28ba074555ada9576e01b252b4749c212d4c861a77902810` |
+| Buyer action from paid response | Complete, live testnet | `Safe` + four passing buyer checks produced `RELEASE` |
+| Reasonable live failure case | Complete | Diagnostic run `46711929735` rejected a mismatched payment network before signing or charging and produced no release action |
 | Independent developer test | Pending | Add tester and approved public-safe reference |
 | Demo video | Pending | Add URL |
 
-Do not submit until the four bold paid-run rows are complete. Apps & Agents
-requires a working Telegraph purchase, and the offline evidence does not replace
-it.
+The committed sanitized record is
+`evidence/telegraph-paid-evidence-46715124833.json`. The original GitHub Actions
+artifact is retained for 30 days with digest
+`sha256:c82c6ec106f61f2d229f919d6c4b7c1137fe3fde263b128056fa600ea65af55e`.
 
 ## Demo script (2-5 minutes)
 
@@ -131,15 +134,15 @@ it.
 ## Final form checklist
 
 - [ ] Team/contact information
-- [ ] Apps & Agents track and Consumer Automation mission confirmed
-- [ ] Working/reviewer link and exact revision
+- [x] Apps & Agents track and Consumer Automation mission confirmed
+- [x] Working/reviewer link and qualifying revision
 - [ ] GitHub username that starred the Telegraph bounties repository
-- [ ] Successful paid purchase receipt and actual serving miner
-- [ ] Testnet network, cost and spending limit disclosed
+- [x] Successful paid purchase receipt and actual serving miner
+- [x] Testnet network, cost and spending limit disclosed
 - [ ] 2-5 minute demo URL
-- [ ] Beginner-friendly run instructions
-- [ ] Reasonable failure case
-- [ ] Short public summary
+- [x] Beginner-friendly run instructions
+- [x] Reasonable failure case
+- [x] Short public summary
 - [ ] Public update/tutorial links and independent testing evidence
 - [ ] Showcase and buyer-introduction permissions selected
 - [ ] Submitted through the official H2 website before 1 December 2026,
